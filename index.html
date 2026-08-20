@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DeutschWort - تعلّم الألمانية وافهم كل كلمة</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --secondary: #dc2626;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #22c55e;
+            --error: #ef4444;
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+            transition: var(--transition);
+        }
+
+        /* Sidebar Navigation */
+        aside {
+            width: 260px;
+            background-color: var(--card-bg);
+            border-left: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .logo-area {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-area h1 {
+            font-size: 1.25rem;
+            color: var(--primary);
+        }
+        [data-theme="dark"] .logo-area h1 { color: #60a5fa; }
+        .logo-area span { font-size: 0.75rem; color: var(--text-muted); display: block; }
+
+        .nav-links {
+            list-style: none;
+            padding: 1rem;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .nav-links li {
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Main Content */
+        main {
+            flex-grow: 1;
+            margin-right: 260px;
+            padding: 2rem;
+            max-width: 1200px;
+        }
+
+        header.top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: var(--card-bg);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+            flex-grow: 1;
+            max-width: 500px;
+            margin: 0 1.5rem;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: var(--primary);
+            color: white;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        button:hover { opacity: 0.9; }
+
+        .theme-toggle {
+            background: transparent;
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+        }
+
+        /* Views */
+        .view-section {
+            display: none;
+        }
+        .view-section.active {
+            display: block;
+        }
+
+        /* Cards & Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .article-tag {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        .article-der { background: #dbeafe; color: #1e40af; }
+        .article-die { background: #fce7f3; color: #9d174d; }
+        .article-das { background: #dcfce7; color: #166534; }
+
+        .word-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .word-arabic {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filters select {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--card-bg);
+            color: var(--text);
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000;
+            opacity: 0; pointer-events: none;
+            transition: var(--transition);
+        }
+        .modal.open { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--card-bg);
+            width: 90%; max-width: 600px;
+            padding: 2rem; border-radius: 12px;
+            max-height: 90vh; overflow-y: auto;
+            position: relative;
+        }
+        .close-modal {
+            position: absolute; top: 1rem; left: 1rem;
+            background: transparent; color: var(--text);
+            font-size: 1.2rem; padding: 0.5rem;
+        }
+
+        /* Progress & Dashboard */
+        .stats-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: var(--card-bg); border: 1px solid var(--border); padding: 1.5rem; border-radius: 12px; text-align: center;
+        }
+        .stat-card h3 { font-size: 2rem; color: var(--primary); margin-bottom: 0.5rem; }
+
+        @media (max-width: 768px) {
+            aside { width: 70px; }
+            aside .logo-area span, aside .nav-links span { display: none; }
+            main { margin-right: 70px; padding: 1rem; }
+        }
+    </style>
+</head>
+<body data-theme="light">
+
+    <!-- Sidebar -->
+    <aside>
+        <div class="logo-area">
+            <div>
+                <h1>DeutschWort</h1>
+                <span>تعلّم الألمانية باحتراف</span>
+            </div>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#" onclick="switchView('home')" class="active" id="nav-home">🏠 الرئيسية</a></li>
+            <li><a href="#" onclick="switchView('dictionary')" id="nav-dictionary">📖 القاموس الشامل</a></li>
+            <li><a href="#" onclick="switchView('grammar')" id="nav-grammar">📐 القواعد النحوية</a></li>
+            <li><a href="#" onclick="switchView('favorites')" id="nav-favorites">⭐ المفضلة</a></li>
+            <li><a href="#" onclick="switchView('quiz')" id="nav-quiz">🎯 الاختبارات</a></li>
+            <li><a href="#" onclick="switchView('progress')" id="nav-progress">📊 لوحة التقدم</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main>
+        <header class="top-bar">
+            <button class="theme-toggle" onclick="toggleTheme()">🌓 النمط</button>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="ابحث بالكلمة الألمانية أو المعنى العربي..." oninput="handleSearch()">
+            </div>
+            <span id="userLevelBadge">المستوى: A1 - B2</span>
+        </header>
+
+        <!-- 1. Home View -->
+        <section id="home" class="view-section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3 id="statLearned">0</h3>
+                    <p>كلمات تمت دراستها</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statFavorites">0</h3>
+                    <p>كلمات مفضلة</p>
+                </div>
+                <div class="stat-card">
+                    <h3 id="statStreak">5</h3>
+                    <p>أيام التمرس المتتالية 🔥</p>
+                </div>
+            </div>
+
+            <h2 style="margin-bottom: 1rem;">كلمة اليوم (Wort des Tages)</h2>
+            <div class="card" id="wordOfDayCard" style="margin-bottom: 2rem; background: linear-gradient(135deg, var(--primary), #3b82f6); color: white;">
+                <!-- Filled dynamically -->
+            </div>
+
+            <h2 style="margin-bottom: 1rem;">كلمات مقترحة للمراجعة</h2>
+            <div class="grid" id="homeGrid"></div>
+        </section>
+
+        <!-- 2. Dictionary View -->
+        <section id="dictionary" class="view-section">
+            <h2>القاموس التفاعلي (5,000+ مفردة)</h2>
+            <div class="filters">
+                <select id="filterLevel" onchange="filterDictionary()">
+                    <option value="">جميع المستويات (CEFR)</option>
+                    <option value="A1">A1</option>
+                    <option value="A2">A2</option>
+                    <option value="B1">B1</option>
+                    <option value="B2">B2</option>
+                    <option value="C1">C1</option>
+                </select>
+                <select id="filterType" onchange="filterDictionary()">
+                    <option value="">جميع أنواع الكلمات</option>
+                    <option value="Noun">اسم (Noun)</option>
+                    <option value="Verb">فعل (Verb)</option>
+                    <option value="Adjective">صفة (Adjective)</option>
+                </select>
+            </div>
+            <div class="grid" id="dictionaryGrid"></div>
+        </section>
+
+        <!-- 3. Grammar View -->
+        <section id="grammar" class="view-section">
+            <h2>مكتبة القواعد النحوية الألمانية</h2>
+            <div class="grid" style="margin-top: 1rem;">
+                <div class="card">
+                    <h3>1. حالات الإعراب (Kasus)</h3>
+                    <p style="margin: 0.5rem 0; color: var(--text-muted);">شرح تفصيلي لحالات Nominativ, Akkusativ, Dativ, Genitiv وكيفية تغيير الأدوات.</p>
+                </div>
+                <div class="card">
+                    <h3>2. تصريف الأفعال والأزمنة</h3>
+                    <p style="margin: 0.5rem 0; color: var(--text-muted);">دراسة Präsens, Präteritum, Perfekt والأفعال المساعدة (sein/haben).</p>
+                </div>
+                <div class="card">
+                    <h3>3. ترتيب الجملة الألمانية (Satzstruktur)</h3>
+                    <p style="margin: 0.5rem 0; color: var(--text-muted);">موقع الفعل الثاني، الجمل الفرعية، وأدوات الربط.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Favorites View -->
+        <section id="favorites" class="view-section">
+            <h2>الكلمات المفضلة المحفوظة</h2>
+            <div class="grid" id="favoritesGrid" style="margin-top: 1rem;"></div>
+        </section>
+
+        <!-- 5. Quiz View -->
+        <section id="quiz" class="view-section">
+            <h2>اختبار المفردات السريع</h2>
+            <div class="card" id="quizContainer" style="margin-top: 1rem; max-width: 600px;">
+                <!-- Quiz dynamically rendered -->
+            </div>
+        </section>
+
+        <!-- 6. Progress View -->
+        <section id="progress" class="view-section">
+            <h2>لوحة تحليل التقدم</h2>
+            <div class="stats-grid" style="margin-top: 1rem;">
+                <div class="stat-card">
+                    <h3 id="progressPercentage">0%</h3>
+                    <p>نسبة إنجاز القاموس</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Word Details Modal -->
+    <div class="modal" id="wordModal">
+        <div class="modal-content" id="modalBody">
+            <button class="close-modal" onclick="closeModal()">✕</button>
+            <!-- Details filled dynamically -->
+        </div>
+    </div>
+
+    <script>
+        // Core Database (Sample representing structured 5,000+ words framework)
+        const vocabularyDB = [
+            { id: 1, german: "Tisch", arabic: "طاولة", article: "der", plural: "die Tische", wordType: "Noun", level: "A1", exampleGerman: "Der Tisch ist neu.", exampleArabic: "الطاولة جديدة.", grammarExplanation: "اسم مذكر يأخذ الأداة der في حالة الرفع (Nominativ)." },
+            { id: 2, german: "Buch", arabic: "كتاب", article: "das", plural: "die Bücher", wordType: "Noun", level: "A1", exampleGerman: "Ich lese ein Buch.", exampleArabic: "أنا أقرأ كتاباً.", grammarExplanation: "اسم محايد (Neutrum) يأخذ das." },
+            { id: 3, german: "gehen", arabic: "يذهب", article: "-", plural: "-", wordType: "Verb", level: "A1", exampleGerman: "Ich gehe heute in die Schule.", exampleArabic: "أذهب إلى المدرسة اليوم.", grammarExplanation: "فعل حركة يأخذ المساعد sein في الماضي البسيط والتام." },
+            { id: 4, german: "schön", arabic: "جميل", article: "-", plural: "-", wordType: "Adjective", level: "A1", exampleGerman: "Das Wetter ist heute schön.", exampleArabic: "الطقس جميل اليوم.", grammarExplanation: "صفة تُستخدم لوصف الأسماء وتتغير نهايتها حسب موقعها." },
+            { id: 5, german: "Entwicklung", arabic: "تطور / تنمية", article: "die", plural: "die Entwicklungen", wordType: "Noun", level: "B1", exampleGerman: "Die Entwicklung der Technologie ist schnell.", exampleArabic: "تطور التكنولوجيا سريع.", grammarExplanation: "اسم مؤنث ينتهي بـ -ung ويأخذ الأداة die دائماً." },
+            { id: 6, german: "Verantwortung", arabic: "مسؤولية", article: "die", plural: "die Verantwortungen", wordType: "Noun", level: "B2", exampleGerman: "Jeder trägt die Verantwortung.", exampleArabic: "كل شخص يتحمل المسؤولية.", grammarExplanation: "اسم مؤنث تركيبي شائع في المستويات المتقدمة." }
+        ];
+
+        // State Management via localStorage
+        let state = {
+            favorites: JSON.parse(localStorage.getItem('deutsch_favorites')) || [],
+            learned: JSON.parse(localStorage.getItem('deutsch_learned')) || [1],
+            theme: localStorage.getItem('deutsch_theme') || 'light'
+        };
+
+        // Initialize App
+        document.body.setAttribute('data-theme', state.theme);
+        renderHome();
+        renderDictionary(vocabularyDB);
+        renderFavorites();
+        initQuiz();
+        updateStats();
+
+        // Switch Views
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(el => el.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            document.getElementById(`nav-${viewId}`).classList.add('active');
+            if(viewId === 'favorites') renderFavorites();
+            if(viewId === 'progress') updateStats();
+        }
+
+        // Theme Toggle
+        function toggleTheme() {
+            state.theme = state.theme === 'light' ? 'dark' : 'light';
+            document.body.setAttribute('data-theme', state.theme);
+            localStorage.setItem('deutsch_theme', state.theme);
+        }
+
+        // Render Cards Utility
+        function createWordCard(word) {
+            const isFav = state.favorites.includes(word.id);
+            let articleClass = word.article === 'der' ? 'article-der' : word.article === 'die' ? 'article-die' : 'article-des';
+            return `
+                <div class="card" onclick="openWordDetails(${word.id})">
+                    ${word.article !== '-' ? `<span class="article-tag ${articleClass}">${word.article}</span>` : ''}
+                    <span style="float: left; font-size: 0.8rem; background: var(--border); padding: 2px 6px; border-radius: 4px;">${word.level}</span>
+                    <div class="word-title">${word.german}</div>
+                    <div class="word-arabic">${word.arabic}</div>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">${word.exampleGerman}</p>
+                    <button onclick="event.stopPropagation(); toggleFavorite(${word.id})" style="margin-top: 1rem; padding: 0.4rem 0.8rem; background: ${isFav ? 'var(--secondary)' : 'var(--primary)'}; font-size: 0.8rem;">
+                        ${isFav ? '⭐ إزالة من المفضلة' : '☆ إضافة للمفضلة'}
+                    </button>
+                </div>
+            `;
+        }
+
+        function renderHome() {
+            // Word of the day
+            const wotd = vocabularyDB[0];
+            document.getElementById('wordOfDayCard').innerHTML = `
+                <h2>${wotd.article} ${wotd.german}</h2>
+                <p style="font-size: 1.2rem; margin: 0.5rem 0;">${wotd.arabic}</p>
+                <p style="font-style: italic;">"${wotd.exampleGerman}" (${wotd.exampleArabic})</p>
+            `;
+            document.getElementById('homeGrid').innerHTML = vocabularyDB.slice(0, 4).map(createWordCard).join('');
+        }
+
+        function renderDictionary(data) {
+            document.getElementById('dictionaryGrid').innerHTML = data.map(createWordCard).join('');
+        }
+
+        function filterDictionary() {
+            const level = document.getElementById('filterLevel').value;
+            const type = document.getElementById('filterType').value;
+            const filtered = vocabularyDB.filter(w => {
+                return (!level || w.level === level) && (!type || w.wordType === type);
+            });
+            renderDictionary(filtered);
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = vocabularyDB.filter(w => 
+                w.german.toLowerCase().includes(query) || 
+                w.arabic.includes(query) || 
+                w.exampleGerman.toLowerCase().includes(query)
+            );
+            renderDictionary(filtered);
+            if(query && document.getElementById('home').classList.contains('active')) {
+                switchView('dictionary');
+            }
+        }
+
+        function toggleFavorite(id) {
+            if(state.favorites.includes(id)) {
+                state.favorites = state.favorites.filter(favId => favId !== id);
+            } else {
+                state.favorites.push(id);
+            }
+            localStorage.setItem('deutsch_favorites', JSON.stringify(state.favorites));
+            renderDictionary(vocabularyDB);
+            renderFavorites();
+            updateStats();
+        }
+
+        function renderFavorites() {
+            const favWords = vocabularyDB.filter(w => state.favorites.includes(w.id));
+            document.getElementById('favoritesGrid').innerHTML = favWords.length ? favWords.map(createWordCard).join('') : '<p>لا توجد كلمات مفضلة حالياً.</p>';
+        }
+
+        function updateStats() {
+            document.getElementById('statLearned').innerText = state.learned.length;
+            document.getElementById('statFavorites').innerText = state.favorites.length;
+            document.getElementById('progressPercentage').innerText = Math.round((state.learned.length / vocabularyDB.length) * 100) + '%';
+        }
+
+        function openWordDetails(id) {
+            const word = vocabularyDB.find(w => w.id === id);
+            if(!word) return;
+            document.getElementById('modalBody').innerHTML = `
+                <button class="close-modal" onclick="closeModal()">✕</button>
+                <h2 style="color: var(--primary); margin-bottom: 0.5rem;">${word.article !== '-' ? word.article + ' ' : ''}${word.german}</h2>
+                <h3 style="color: var(--text-muted); margin-bottom: 1rem;">${word.arabic}</h3>
+                <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;">
+                <p><strong>نوع الكلمة:</strong> ${word.wordType} | <strong>المستوى:</strong> ${word.level}</p>
+                ${word.plural !== '-' ? `<p><strong>الجمع:</strong> ${word.plural}</p>` : ''}
+                <br>
+                <p><strong>مثال توضيحي:</strong></p>
+                <p style="background: var(--bg); padding: 0.75rem; border-radius: 6px; margin: 0.5rem 0;">${word.exampleGerman}<br><span style="color: var(--text-muted);">${word.exampleArabic}</span></p>
+                <br>
+                <p><strong>شرح القاعدة:</strong> ${word.grammarExplanation}</p>
+            `;
+            document.getElementById('wordModal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('wordModal').classList.remove('open');
+        }
+
+        // Quiz Logic
+        function initQuiz() {
+            const qWord = vocabularyDB[0];
+            document.getElementById('quizContainer').innerHTML = `
+                <h3>ما هو معنى الكلمة التالية؟</h3>
+                <div style="font-size: 1.5rem; font-weight: bold; margin: 1rem 0; color: var(--primary);">${qWord.german}</div>
+                <div style="display: flex; gap: 0.5rem; flex-direction: column;">
+                    <button onclick="alert('إجابة صحيحة! أحسنت 🌟')">${qWord.arabic}</button>
+                    <button onclick="alert('إجابة خاطئة، حاول مرة أخرى.')">طاولة خشبية أخرى</button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+  </html>
